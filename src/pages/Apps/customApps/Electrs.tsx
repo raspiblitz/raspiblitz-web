@@ -13,8 +13,9 @@ import { Alert } from "@/components/Alert";
 import { RealtimeContext } from "@/context/realtime-context";
 import useClipboard from "@/hooks/use-clipboard";
 import PageLoadingScreen from "@/layouts/PageLoadingScreen";
-import type { AdvancedAppStatusElectron } from "@/models/advanced-app-status";
+import type { ElectrsAdvancedStatus } from "@/models/advanced-app-status";
 import { checkError } from "@/utils/checkError";
+import { parseElectrsAdvancedStatus } from "@/utils/electrs-status";
 import { instance } from "@/utils/interceptor";
 
 function CopySnippet({ text }: { text: string }) {
@@ -47,7 +48,7 @@ const Electrs = () => {
   const { appStatus } = useContext(RealtimeContext);
   const [isLoading, setIsLoading] = useState(true);
   const [electrsError, setElectrsError] = useState("");
-  const [appData, setAppData] = useState<AdvancedAppStatusElectron | null>(null);
+  const [appData, setAppData] = useState<ElectrsAdvancedStatus | null>(null);
   const [QRAddressLocal, setQRAddressLocal] = useState<string | null>(null);
   const [QRAddressTor, setQRAddressTor] = useState<string | null>(null);
 
@@ -56,12 +57,17 @@ const Electrs = () => {
       instance
         .get("apps/status_advanced/electrs")
         .then((resp) => {
-          setAppData(resp.data);
-          if (resp.data?.TORaddress && resp.data?.portSSL) {
-            setQRAddressTor(`${resp.data.TORaddress}:${resp.data.portSSL}:s`);
+          const status = parseElectrsAdvancedStatus(resp.data);
+          if (!status) {
+            // Shown as the generic unexpected-error message by checkError.
+            throw new Error("Malformed electrs status response");
           }
-          if (resp.data?.localIP && resp.data?.portSSL) {
-            setQRAddressLocal(`${resp.data.localIP}:${resp.data.portSSL}:s`);
+          setAppData(status);
+          if (status.TORaddress && status.portSSL) {
+            setQRAddressTor(`${status.TORaddress}:${status.portSSL}:s`);
+          }
+          if (status.localIP && status.portSSL) {
+            setQRAddressLocal(`${status.localIP}:${status.portSSL}:s`);
           }
           setIsLoading(false);
         })
