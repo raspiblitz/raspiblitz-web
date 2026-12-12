@@ -32,19 +32,37 @@ router.get("/status", (req, res) => {
 
 router.get("/status_advanced/electrs", (req, res) => {
   console.info("call to /api/apps/status_advanced/electrs");
-  res.status(200).send(
-    JSON.stringify({
-      version: "v0.10.2",
-      localIP: "127.0.0.1",
-      publicIP: "127.0.0.1",
-      portTCP: "50001",
-      portSSL: "50002",
-      // not a real onion address
-      TORaddress:
-        "gr7l4dtesftz3t48p2nhbpzwhs5fm2t4fgnavh9v0tdvp80z2jzg5xw1@rzqwnilfge21ma7gr9v40zf7btz4u8rmz7353ua4vtl77yb328vqfl6369az0nv8.onion",
-      initialSyncDone: true,
-    }),
-  );
+  // Same shape and values as blitz_api's AppStatus for electrs on `blitz-v1.12`
+  // (since blitz_api 8ee5a49). Its handler never sets installed, configured or
+  // status, so they stay false/false/"offline" even while electrs is running,
+  // as here. The page doesn't read them (the installed redirect uses the app
+  // status list); it reads only version, local_ip, https_port, hidden_service
+  // and details.initial_sync_done.
+  res.status(200).json({
+    id: "electrs",
+    version: "v0.10.10",
+    installed: false,
+    configured: false,
+    status: "offline",
+    local_ip: "127.0.0.1",
+    http_port: "50001",
+    https_port: "50002",
+    https_forced: null,
+    https_self_signed: null,
+    // not a real onion address
+    hidden_service:
+      "gr7l4dtesftz3t48p2nhbpzwhs5fm2t4fgnavh9v0tdvp80z2jzg5xw1@rzqwnilfge21ma7gr9v40zf7btz4u8rmz7353ua4vtl77yb328vqfl6369az0nv8.onion",
+    address: "127.0.0.1",
+    auth_method: null,
+    details: {
+      initial_sync_done: true,
+      block_height: "0",
+      blockheightPercent: "0",
+      info_sync: "",
+      electrum_responding: "1",
+    },
+    error: null,
+  });
 });
 
 const installApp = () => {
