@@ -10,6 +10,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router";
 import { ToastContainer } from "react-toastify";
 import "react-tooltip/dist/react-tooltip.css";
+import { watchPasswordManagerOverlays } from "@/utils/password-manager-overlay";
 
 declare module "i18next" {
   interface CustomTypeOptions {
@@ -21,6 +22,10 @@ declare module "i18next" {
 window.addEventListener("vite:preloadError", (_event) => {
   window.location.reload();
 });
+
+// Password dialogs (Password C / unlock) are modals. KeePassXC's menu is
+// appended outside them and would otherwise be marked inert.
+watchPasswordManagerOverlays();
 
 const container = document.getElementById("root") as HTMLElement;
 const root = createRoot(container);
